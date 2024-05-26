@@ -208,4 +208,8 @@ name: Django CI
         coverage report
 ...
 ```
+
+After running the tests with coverage, you can see the coverage report in the Github actions tab of your pull request:
+
+[[/images/setting-github-actions/github-actions-coverage.png|Github actions coverage]]
  
