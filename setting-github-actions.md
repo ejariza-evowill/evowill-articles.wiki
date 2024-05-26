@@ -64,7 +64,7 @@ Even after running autopep8, it is possible that some errors cannot be fixed aut
 Make sure that you fix all errors before pushing the changes to your repository.
 
 
-### Step 2: Setting up Github actions
+### Step 2: Setting up Github actions for style
 To set up Github actions, create a `.github/workflows` directory in the root of your project. Inside this directory, create a `main.yml` file with the following content:
 
 ```yaml
@@ -113,3 +113,99 @@ If there are any errors reported by flake8, you need to fix them before merging 
 Once you have fixed all the errors, push the changes to your branch and the Github actions will run again. If there are no errors, the pull request checks should look like this:
 
 [[/images/setting-github-actions/github-actions-success.png|Github actions success]]
+
+## Checking for test passing
+
+### Step 1: Adding a new workflow for tests
+To check if your tests are passing, you need to add a new workflow to your Github actions configuration. Create a new file called `tests.yml` in the `.github/workflows` directory with the following content:
+
+```yaml
+name: Django CI
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      db:
+        image: postgres:12
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: github_actions
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+
+    steps:
+    - uses: actions/checkout@v2
+
+    - name: Set up Python 3.8
+      uses: actions/setup-python@v2
+      with:
+        python-version: 3.x
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Run tests
+      run: |
+        pytest myblog/
+      env:
+        DJANGO_SETTINGS_MODULE: myblog.settings
+        DATABASE_URL: postgres://postgres:postgres@localhost:5432/github_actions
+        DB_USER: postgres
+        DB_PASSWORD: postgres
+        DB_NAME: github_actions
+```
+
+This configuration sets up a Github action that runs your tests whenever you push or create a pull request. It uses the `actions/checkout@v2` action to check out your code, the `actions/setup-python@v2` action to set up Python 3.8, and the `pytest` command to run your tests.
+
+Make sure that your settings get the correct environment variables, you can achieve that by using the `os` module in your `settings.py` file, for example:
+
+```python
+import os
+...
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.environ.get('DB_NAME','my_db'),
+        ...
+        }
+}
+```
+
+Once you have set up the tasks correctly, your Pull Request checks should look like this:
+
+[[/images/setting-github-actions/github-actions-tests.png|Github actions tests]]
+
+Details of tests task should look like this:
+
+[[/images/setting-github-actions/github-actions-tests-details.png|Github actions tests details]]
+
+Make sure that test ran in your CI/CD.
+
+## Adding Coverage to your tests
+To add coverage to your tests, you need to install the `coverage` package. You can do this by modifying your tests workflow file:
+
+```yaml
+name: Django CI
+
+...
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install coverage
+
+    - name: Run tests with coverage
+      run: |
+        coverage run --source=myblog/ -m pytest myblog/
+        coverage report
+...
+```
+ 
