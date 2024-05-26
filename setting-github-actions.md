@@ -109,3 +109,7 @@ After adding the required files, push the changes to your repository and create 
 If there are any errors reported by flake8, you need to fix them before merging the pull request. You can see the errors in the Github actions tab of your pull request.
 
 [[/images/setting-github-actions/github-actions-errors.png|Github actions errors]]
+
+Once you have fixed all the errors, push the changes to your branch and the Github actions will run again. If there are no errors, the pull request checks should look like this:
+
+[[/images/setting-github-actions/github-actions-success.png|Github actions success]]
