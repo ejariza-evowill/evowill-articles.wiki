@@ -1,0 +1,100 @@
+# Setting github actions
+Github actions is a CI/CD tool that is integrated with Github. It allows you to automate your workflow. You can use it to build, test, and deploy your code. In this article, we will learn how to set up Github actions for your pet project.
+
+## Checking for style and syntax errors
+
+### Step 1: Adding flake8 for linting
+First, we need to add flake8 to our project. Flake8 is a tool that checks your code for style and syntax errors. To add flake8, you need to install it using pip:
+
+```bash
+pip install flake8
+```
+
+Don't forget to add flake8 to your `requirements.txt` file.
+
+#### Adding required files
+Before proceeding, create a new branch (from develop) just like with all other tasks/features.
+
+Next, create a `.flake8` file in the root of your project with the following content:
+
+```ini
+[flake8]
+max-line-length = 100
+ignore = W503
+exclude = .git,__pycache__,venv
+```
+
+This configuration sets the maximum line length to 100 characters, ignores the [`W503` error](https://www.flake8rules.com/rules/W503.html), and excludes the `.git`, `__pycache__`, and `venv` directories from linting.
+
+### Step 2: Setting up Github actions
+To set up Github actions, create a `.github/workflows` directory in the root of your project. Inside this directory, create a `main.yml` file with the following content:
+
+```yaml
+name: Python style check
+
+on: [push, pull_request]
+
+jobs:
+  style:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v2
+
+    - name: Set up Python 3.8
+      uses: actions/setup-python@v2
+      with:
+        python-version: 3.x
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install flake8
+
+    - name: Run flake8
+      run: flake8 . --exclude=blog/migrations
+      working-directory: myblog
+      continue-on-error: false
+      
+```
+
+This configuration sets up a Github action that runs flake8 on your code whenever you push or create a pull request. It uses the `actions/checkout@v2` action to check out your code, the `actions/setup-python@v2` action to set up Python 3.8, and the `flake8` command to run the linter.
+
+Make sure that the `working-directory` is set to the correct directory where your code is located. and that you exclude migrations directories from linting, using the right relative path.
+
+### Step 3: Pushing the changes
+After adding the required files, push the changes to your repository and create a pull request. Once the pull request is created, Github actions will run flake8 on your code and report any errors.
+
+[[/images/setting-github-actions/github-checks.png|Setting up Github actions]]
+
+### Step 4: Fixing the errors
+
+If there are any errors reported by flake8, you need to fix them before merging the pull request. You can see the errors in the Github actions tab of your pull request.
+
+[[/images/setting-github-actions/github-actions-errors.png|Github actions errors]]
+
+#### Understanding the errors
+Style errors may look like this:
+
+```bash
+./app.py:10:1: F401 'os' imported but unused
+```
+
+This error indicates that in the line 10 of the `app.py` file, the `os` module is imported but not used. You can fix this error by removing the unused import. F401 is the error code for this specific issue, and you can look it up in the [flake8 documentation](https://flake8.pycqa.org/en/latest/user/error-codes.html) for more information.
+
+#### Fix errors using autopep8
+You can use the `autopep8` tool to automatically fix some of the errors reported by flake8. To install `autopep8`, run:
+
+```bash
+pip install autopep8
+```
+
+To fix the errors, run:
+
+```bash
+autopep8 --in-place --aggressive --aggressive path/to/file.py
+```
+
+learn more about autopep8 [here](https://pypi.org/project/autopep8/).
+
+Even after running autopep8, it is possible that some errors cannot be fixed automatically. In that case, you need to fix them manually.
