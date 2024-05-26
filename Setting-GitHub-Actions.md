@@ -1,4 +1,3 @@
-# Setting github actions
 Github actions is a CI/CD tool that is integrated with Github. It allows you to automate your workflow. You can use it to build, test, and deploy your code. In this article, we will learn how to set up Github actions for your pet project.
 
 ## Checking for style and syntax errors
