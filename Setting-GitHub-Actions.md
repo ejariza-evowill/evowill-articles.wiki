@@ -90,13 +90,13 @@ jobs:
 
     - name: Run flake8
       run: flake8 .
-      working-directory: myblog
+      working-directory: ROOT_DIR
       continue-on-error: false
 ```
 
 This configuration sets up a Github action that runs flake8 on your code whenever you push or create a pull request. It uses the `actions/checkout@v2` action to check out your code, the `actions/setup-python@v2` action to set up Python 3.8, and the `flake8` command to run the linter.
 
-Make sure that the `working-directory` is set to the correct directory where your code is located. and that you exclude migrations directories from linting, using the right relative path.
+Make sure that the `working-directory` is set to the correct directory where your code is located and where your .flake8 file is located. and that you exclude migrations directories from linting, using the right relative path.
 
 ### Step 3: Pushing the changes
 After adding the required files, push the changes to your repository and create a pull request. Once the pull request is created, Github actions will run flake8 on your code and report any errors.
@@ -152,7 +152,7 @@ jobs:
 
     - name: Run tests
       run: |
-        pytest myblog/
+        pytest .
       env:
         DJANGO_SETTINGS_MODULE: myblog.settings
         DATABASE_URL: postgres://postgres:postgres@localhost:5432/github_actions
@@ -203,7 +203,7 @@ name: Django CI
 
     - name: Run tests with coverage
       run: |
-        coverage run --source=myblog/ -m pytest myblog/
+        coverage run --source=myblog/ -m pytest .
         coverage report
 ...
 ```
